@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <title>Tour 360 – Práctica de Documentación Policial</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <!-- Pannellum -->
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.css">
+  <script src="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.js"></script>
+
+  <style>
+    :root{
+      --glass-bg: rgba(255,255,255,.12);
+      --glass-stroke: rgba(255,255,255,.25);
+      --ink: #0f172a;           /* azul grisáceo oscuro legible */
+      --ink-invert: #f8fafc;    /* texto claro */
+      --accent: #2563eb;        /* azul docente */
+    }
+    html,body{height:100%;margin:0;background:#0b1220;color:var(--ink-invert);font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,"Helvetica Neue",Arial,sans-serif}
+    #app{display:grid;grid-template-columns: 320px 1fr;grid-template-rows: 100vh}
+    @media (max-width: 900px){ #app{grid-template-columns:1fr;grid-template-rows: auto 1fr} }
+
+    /* Panel lateral */
+    aside{
+      backdrop-filter: blur(10px);
+      background: linear-gradient(180deg, rgba(15,23,42,.6), rgba(15,23,42,.35));
+      border-right: 1px solid var(--glass-stroke);
+      padding: 16px;
+    }
+    .brand{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+    .brand .dot{width:10px;height:10px;border-radius:50%;background:var(--accent);box-shadow:0 0 12px var(--accent)}
+    h1{font-size:18px;margin:0}
+    .sub{opacity:.75;font-size:12px;margin:2px 0 12px}
+
+    .card{
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-stroke);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .card h3{margin:0 0 8px;font-size:14px}
+    .muted{opacity:.8;font-size:12px}
+
+    .btn{
+      display:inline-flex;align-items:center;gap:8px;
+      background: rgba(37,99,235,.15);
+      color:#dbeafe;border:1px solid rgba(37,99,235,.35);
+      padding:8px 12px;border-radius:10px;cursor:pointer;font-weight:600;
+      transition:.2s transform;
+      user-select:none;
+    }
+    .btn:hover{transform: translateY(-1px)}
+    .btn.secondary{background:rgba(148,163,184,.08);border-color:rgba(148,163,184,.25);color:#e2e8f0}
+    .btn.danger{background:rgba(220,38,38,.15);border-color:rgba(220,38,38,.35);color:#fecaca}
+
+    .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+
+    /* Contenedor del visor */
+    #viewerWrap{position:relative}
+    #panorama{height:100%;min-height:60vh}
+
+    /* HUD con el título de escena */
+    .hud{
+      position:absolute;left:12px;bottom:12px;
+      background:rgba(2,6,23,.55);backdrop-filter: blur(8px);
+      border:1px solid var(--glass-stroke);border-radius:10px;padding:8px 12px;
+      font-size:13px;display:flex;align-items:center;gap:10px
+    }
+    .badge{background:rgba(148,163,184,.15);border:1px solid rgba(148,163,184,.3);padding:2px 8px;border-radius:999px;font-size:11px}
+
+    /* Toggle panel en móviles */
+    .topbar{display:none;padding:10px;border-bottom:1px solid var(--glass-stroke)}
+    @media (max-width: 900px){
+      aside{display:none}
+      aside.open{display:block}
+      .topbar{display:flex;justify-content:space-between;align-items:center}
+    }
+
+    /* Modal/diálogo para indicios */
+    .modal-backdrop{
+      position:fixed;inset:0;background:rgba(2,6,23,.6);backdrop-filter:blur(6px);
+      display:none;align-items:center;justify-content:center;padding:16px;z-index:50;
+    }
+    .modal{
+      max-width:640px;width:100%;
+      background: linear-gradient(180deg, rgba(15,23,42,.9), rgba(15,23,42,.8));
+      border:1px solid var(--glass-stroke);border-radius:14px;padding:16px;
+      box-shadow: 0 10px 40px rgba(0,0,0,.45);
+    }
+    .modal header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+    .modal h4{margin:0;font-size:16px}
+    .modal .close{cursor:pointer;border:1px solid rgba(248,250,252,.25);border-radius:8px;padding:4px 8px}
+    .modal .meta{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+    .modal .meta .chip{font-size:11px;padding:2px 8px;border-radius:999px;background:rgba(148,163,184,.15);border:1px solid rgba(148,163,184,.25)}
+    .modal footer{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+
+    /* Imprimir sin panel, solo visor y HUD */
+    @media print{
+      aside,.topbar,.modal-backdrop{display:none !important}
+      #app{grid-template-columns:1fr}
+      #panorama{height:85vh}
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div style="display:flex;align-items:center;gap:8px">
+      <span class="dot" style="background:var(--accent);width:10px;height:10px;border-radius:50%"></span>
+      <strong>Práctica de Documentación Policial (Tour 360)</strong>
+    </div>
+    <button class="btn" id="togglePanelBtn">Panel</button>
+  </div>
+
+  <div id="app">
+    <aside id="sidePanel">
+      <div class="brand">
+        <span class="dot"></span>
+        <div>
+          <h1>Práctica 360 Documentos</h1>
+          <div class="sub">Navega la escena, localiza indicios y documenta.</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Controles</h3>
+        <div class="grid2" style="margin-bottom:8px">
+          <button class="btn" id="btnToggleIndicios" title="Oculta o muestra hotspots informativos">Ocultar indicios</button>
+          <button class="btn secondary" id="btnReset">Reiniciar vista</button>
+        </div>
+        <div class="grid2">
+          <button class="btn secondary" id="btnFS">Pantalla completa</button>
+        </div>
+        <p class="muted" style="margin-top:8px">Ratón: arrastra para mirar, rueda = zoom. Doble-clic para centrar.</p>
+      </div>
+
+
+
+      <div class="card">
+        <h3>Escenas</h3>
+        <div class="grid2">
+          <button class="btn secondary" data-goto="entrada">Ir a Entrada</button>
+          <button class="btn secondary" data-goto="salon">Ir a Salón</button>
+          <button class="btn secondary" data-goto="dormitorio">Ir a Dormitorio</button>
+        </div>
+      </div>
+
+
+    </aside>
+
+    <div id="viewerWrap">
+      <div id="panorama"></div>
+      <div class="hud">
+        <span class="badge" id="sceneBadge">Escena: —</span>
+        <span class="badge" id="hintBadge">Haz clic en los marcadores para navegar o ver indicios</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Indicios -->
+  <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal" role="document">
+      <header>
+        <h4 id="modalTitle">Indicio</h4>
+        <button class="close" id="modalClose" aria-label="Cerrar">✕</button>
+      </header>
+      <div class="meta" id="modalMeta">
+        <!-- chips -->
+      </div>
+      <div id="modalBody" class="muted">
+        <!-- contenido -->
+      </div>
+      <footer>
+        <button class="btn secondary" id="btnCopiar">Copiar texto</button>
+        <button class="btn" id="btnGuardar">Añadir a informe</button>
+      </footer>
+    </div>
+  </div>
+
+  <script>
+    // ---- Configuración del tour ----
+    const scenes = {
+      "entrada": {
+        "title": "Entrada del inmueble",
+        "type": "equirectangular",
+        "panorama": "entrada.jpg",
+        "hfov": 95,
+        "yaw": 0,
+        "pitch": 0,
+        "hotSpots": [
+          { // Navegación a salón
+            "pitch": -3, "yaw": 35, "type": "scene", "text": "Ir al salón", "sceneId": "salon",
+            "targetPitch": 0, "targetYaw": 120
+          },
+          { // Indicio 01
+            "pitch": -8, "yaw": -25, "type": "info", "text": "Indicio 01: Huellas en pomo",
+            "clickHandlerFunc": () => showIndicio(
+              "Indicio 01 — Huellas en pomo",
+              "Se aprecian marcas dactilares parciales en el pomo de la puerta de acceso. Fotografiar (general/medio/detalle) y levantar con polvo magnético.",
+              ["Fotografía","Levantamiento","Custodia: bolsa 10x15","LECrim art. 326"]
+            )
+          }
+        ]
+      },
+      "salon": {
+        "title": "Salón",
+        "type": "equirectangular",
+        "panorama": "salon.jpg",
+        "hfov": 95,
+        "yaw": 120,
+        "hotSpots": [
+          { "pitch": -2, "yaw": -150, "type": "scene", "text": "Volver a entrada", "sceneId": "entrada", "targetYaw": 0 },
+          { "pitch": -10, "yaw": 80, "type": "scene", "text": "Ir a dormitorio", "sceneId": "dormitorio", "targetYaw": -20 },
+          {
+            "pitch": -12, "yaw": 30, "type": "info", "text": "Indicio 02: Colilla en mesa",
+            "clickHandlerFunc": () => showIndicio(
+              "Indicio 02 — Colilla en mesa",
+              "Colilla parcialmente consumida sobre la mesa auxiliar. Embalar en contenedor rígido ventilado. Solicitar ADN y comparación dactilar si procede.",
+              ["Fotografía","ADN","Custodia: contenedor rígido","LO 4/2015 art. 16 (identificación)"]
+            )
+          }
+        ]
+      },
+      "dormitorio": {
+        "title": "Dormitorio",
+        "type": "equirectangular",
+        "panorama": "dormitorio.jpg",
+        "hfov": 95,
+        "yaw": -20,
+        "hotSpots": [
+          { "pitch": -4, "yaw": 140, "type": "scene", "text": "Volver a salón", "sceneId": "salon", "targetYaw": 60 },
+          {
+            "pitch": -6, "yaw": -60, "type": "info", "text": "Indicio 03: Ventana forzada",
+            "clickHandlerFunc": () => showIndicio(
+              "Indicio 03 — Ventana forzada",
+              "Marco con palanca visible y cristal fracturado en esquina inferior. Medir huella de herramienta y fotografiar con escala métrica.",
+              ["Medición + escala","Fotografía detalle","Croquis","CP art. 238 (escalamiento/efracción)"]
+            )
+          }
+        ]
+      }
+    };
+
+    // ---- Inicialización del visor ----
+    const viewer = pannellum.viewer('panorama', {
+      "default": {
+        "firstScene": "entrada",
+        "sceneFadeDuration": 800,
+        "autoLoad": true,
+        "hotSpotDebug": false,
+        "crossOrigin": "anonymous"
+      },
+      "scenes": scenes
+    });
+
+    // HUD: actualizar etiqueta de escena
+    function updateHUD(){
+      const sceneId = viewer.getScene();
+      const title = scenes[sceneId]?.title || sceneId;
+      document.getElementById('sceneBadge').textContent = `Escena: ${title}`;
+    }
+    viewer.on('load', updateHUD);
+    viewer.on('scenechange', updateHUD);
+
+    // Botones del panel
+    const btnReset = document.getElementById('btnReset');
+    btnReset.addEventListener('click', () => {
+      const s = viewer.getScene();
+      const conf = scenes[s];
+      if (!conf) return;
+      viewer.setYaw(conf.yaw ?? 0);
+      viewer.setPitch(conf.pitch ?? 0);
+      viewer.setHfov(conf.hfov ?? 95);
+    });
+
+    // Pantalla completa
+    document.getElementById('btnFS').addEventListener('click', () => {
+      const el = document.documentElement;
+      if (!document.fullscreenElement) el.requestFullscreen?.();
+      else document.exitFullscreen?.();
+    });
+
+
+    // Navegar a escenas desde el panel
+    document.querySelectorAll('[data-goto]').forEach(btn=>{
+      btn.addEventListener('click', e => viewer.loadScene(btn.dataset.goto));
+    });
+
+
+    // Mostrar/Ocultar hotspots informativos (type=info)
+    let indiciosOcultos = false;
+    const btnToggleIndicios = document.getElementById('btnToggleIndicios');
+    function setIndiciosHidden(hidden){
+      indiciosOcultos = hidden;
+      // Hotspots de Pannellum están en .pnlm-hotspot; filtramos los de info por su contenido ARIA/texto
+      document.querySelectorAll('.pnlm-hotspot').forEach(h=>{
+        const isInfo = h.querySelector('.pnlm-hotspot-title')?.textContent?.toLowerCase().includes('indicio');
+        if(isInfo){ h.style.display = hidden ? 'none' : ''; }
+      });
+      btnToggleIndicios.textContent = hidden ? 'Mostrar indicios' : 'Ocultar indicios';
+      btnToggleIndicios.classList.toggle('danger', hidden);
+    }
+    btnToggleIndicios.addEventListener('click', ()=> setIndiciosHidden(!indiciosOcultos));
+    // Asegurar el estado cada vez que se carga una escena
+    viewer.on('load', ()=> setTimeout(()=> setIndiciosHidden(indiciosOcultos), 50));
+
+    // Panel en móvil
+    const sidePanel = document.getElementById('sidePanel');
+    document.getElementById('togglePanelBtn').addEventListener('click', ()=>{
+      sidePanel.classList.toggle('open');
+    });
+
+    // ---- Modal de indicios ----
+    const modalBackdrop = document.getElementById('modalBackdrop');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalBody  = document.getElementById('modalBody');
+    const modalMeta  = document.getElementById('modalMeta');
+    const modalClose = document.getElementById('modalClose');
+
+    function openModal(){ modalBackdrop.style.display = 'flex'; modalBackdrop.setAttribute('aria-hidden','false'); }
+    function closeModal(){ modalBackdrop.style.display = 'none'; modalBackdrop.setAttribute('aria-hidden','true'); }
+
+    modalClose.addEventListener('click', closeModal);
+    modalBackdrop.addEventListener('click', (e)=>{ if(e.target === modalBackdrop) closeModal(); });
+
+    function showIndicio(titulo, cuerpo, chips=[]){
+      modalTitle.textContent = titulo;
+      modalBody.textContent = cuerpo;
+      modalMeta.innerHTML = '';
+      chips.forEach(c=>{
+        const span = document.createElement('span');
+        span.className = 'chip';
+        span.textContent = c;
+        modalMeta.appendChild(span);
+      });
+      openModal();
+    }
+
+    // Acciones del modal
+    document.getElementById('btnCopiar').addEventListener('click', async ()=>{
+      const text = `[*] ${modalTitle.textContent}\n${modalBody.textContent}`;
+      try{ await navigator.clipboard.writeText(text); alert('Copiado al portapapeles.'); }
+      catch{ alert('No se pudo copiar.'); }
+    });
+
+    const informe = []; // simple registro en memoria
+    document.getElementById('btnGuardar').addEventListener('click', ()=>{
+      informe.push({titulo: modalTitle.textContent, texto: modalBody.textContent, escena: viewer.getScene(), fecha: new Date().toISOString()});
+      alert('Añadido al informe ('+informe.length+')');
+      closeModal();
+    });
+
+
+    // Exponer para depurar / ampliaciones
+    window.tour = { viewer, scenes, showIndicio, informe };
+  </script>
+</body>
+</html>
